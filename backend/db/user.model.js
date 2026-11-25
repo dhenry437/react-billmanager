@@ -17,6 +17,7 @@ module.exports = (sequelize, Sequelize) => {
         bufferType: "none",
         bufferValue: 0,
         privacyMode: false,
+        theme: "system",
       },
     },
   });

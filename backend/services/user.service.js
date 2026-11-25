@@ -76,6 +76,7 @@ const updateUserPreferencesInDb = async (userId, newPreferences) => {
     bufferType: "none",
     bufferValue: 0,
     privacyMode: false,
+    theme: "system",
     ...(user.preferences || {}),
     ...newPreferences,
   };

@@ -12,7 +12,7 @@ export default function MobileCalendarTargetSavings(props) {
   return (
     <li
       key="deposit"
-      className="flex items-center p-4 pr-6 bg-gray-100 text-gray-800 font-medium"
+      className="flex items-center p-4 pr-6 bg-gray-100 text-gray-800 font-medium dark:bg-white/5 dark:text-gray-200"
     >
       <div className="flex-grow">
         <span>{`There should be ${formatCurrency(
@@ -22,7 +22,7 @@ export default function MobileCalendarTargetSavings(props) {
       <button
         type="button"
         onClick={() => setBreakdownModalOpen(true)}
-        className="ml-6 flex-none self-center rounded-md bg-white px-3 py-2 font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+        className="ml-6 flex-none self-center rounded-md bg-white px-3 py-2 font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15"
       >
         Breakdown<span className="sr-only"></span>
       </button>

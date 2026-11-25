@@ -22,6 +22,9 @@ import {
   ExclamationTriangleIcon,
   ArrowDownTrayIcon,
   TrashIcon,
+  SunIcon,
+  MoonIcon,
+  ComputerDesktopIcon,
 } from "@heroicons/react/24/outline";
 
 function classNames(...classes) {
@@ -29,7 +32,8 @@ function classNames(...classes) {
 }
 
 export default function Settings() {
-  const { user, setUser, signOutUser } = useContext(AuthContext);
+  const { user, setUser, signOutUser, theme, setThemePreference } =
+    useContext(AuthContext);
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("profile");
@@ -59,6 +63,7 @@ export default function Settings() {
     bufferType: "none",
     bufferValue: 0,
     privacyMode: false,
+    theme: theme || "system",
   });
   const [preferencesAlert, setPreferencesAlert] = useState(null);
   const [preferencesLoading, setPreferencesLoading] = useState(false);
@@ -87,10 +92,17 @@ export default function Settings() {
           bufferType: user.preferences.bufferType || "none",
           bufferValue: Number(user.preferences.bufferValue) || 0,
           privacyMode: Boolean(user.preferences.privacyMode),
+          theme: user.preferences.theme || "system",
         });
       }
     }
   }, [user]);
+
+  useEffect(() => {
+    if (theme) {
+      setPreferencesData(prev => ({ ...prev, theme }));
+    }
+  }, [theme]);
 
   const tabs = [
     {
@@ -302,11 +314,11 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-6xl pb-16">
       {/* Page Header */}
-      <div className="border-b border-gray-200 pb-5">
-        <h1 className="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+      <div className="border-b border-gray-200 pb-5 dark:border-white/10">
+        <h1 className="text-2xl font-bold leading-7 text-gray-900 dark:text-white sm:truncate sm:text-3xl sm:tracking-tight">
           Account Settings
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Manage your profile information, preferences, security, and data.
         </p>
       </div>
@@ -331,16 +343,16 @@ export default function Settings() {
                   }}
                   className={classNames(
                     isCurrent
-                      ? "bg-indigo-50 border-indigo-600 text-indigo-700"
-                      : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+                      ? "bg-indigo-50 border-indigo-600 text-indigo-700 dark:bg-indigo-500/10 dark:border-indigo-400 dark:text-indigo-300"
+                      : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white",
                     "group flex w-full items-center border-l-4 px-3 py-2.5 text-sm font-medium transition-colors"
                   )}
                   aria-current={isCurrent ? "page" : undefined}>
                   <Icon
                     className={classNames(
                       isCurrent
-                        ? "text-indigo-600"
-                        : "text-gray-400 group-hover:text-gray-500",
+                        ? "text-indigo-600 dark:text-indigo-400"
+                        : "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-300",
                       "-ml-1 mr-3 h-5 w-5 flex-shrink-0"
                     )}
                     aria-hidden="true"
@@ -356,12 +368,12 @@ export default function Settings() {
         <div className="mt-6 lg:col-span-9 lg:mt-0">
           {/* PROFILE TAB */}
           {activeTab === "profile" && (
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-              <div className="border-b border-gray-100 px-6 py-5">
-                <h2 className="text-lg font-semibold leading-6 text-gray-900">
+            <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-800/50">
+              <div className="border-b border-gray-100 px-6 py-5 dark:border-white/10">
+                <h2 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
                   Profile Information
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   Update your public name and email address associated with your
                   account.
                 </p>
@@ -381,14 +393,16 @@ export default function Settings() {
 
                 {/* Avatar Preview */}
                 <div className="mb-8 flex items-center gap-x-5">
-                  <div className="h-16 w-16 overflow-hidden rounded-full ring-2 ring-gray-100 ring-offset-2">
-                    <Jdenticon value={profileData.email || "user"} />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-white/5">
+                    <span className="h-12 w-12">
+                      <Jdenticon value={profileData.email || "user"} />
+                    </span>
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-900">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                       Avatar Identicon
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       Generated automatically based on your email address.
                     </p>
                   </div>
@@ -399,7 +413,7 @@ export default function Settings() {
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="name"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Full Name
                       </label>
                       <div className="mt-2">
@@ -411,7 +425,7 @@ export default function Settings() {
                           onChange={handleProfileChange}
                           required
                           placeholder="Jane Doe"
-                          className="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                         />
                       </div>
                     </div>
@@ -419,7 +433,7 @@ export default function Settings() {
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="email"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Email Address
                       </label>
                       <div className="mt-2">
@@ -431,21 +445,21 @@ export default function Settings() {
                           onChange={handleProfileChange}
                           required
                           placeholder="jane@example.com"
-                          className="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                         />
                       </div>
-                      <p className="mt-2 text-xs text-gray-500">
+                      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                         This email is used to log into your account and generate
                         your avatar.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6">
+                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6 dark:border-white/10">
                     <button
                       type="submit"
                       disabled={profileLoading}
-                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500">
                       {profileLoading ? (
                         <>
                           <Spinner size={4} />
@@ -463,12 +477,12 @@ export default function Settings() {
 
           {/* PASSWORD & SECURITY TAB */}
           {activeTab === "security" && (
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-              <div className="border-b border-gray-100 px-6 py-5">
-                <h2 className="text-lg font-semibold leading-6 text-gray-900">
+            <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-800/50">
+              <div className="border-b border-gray-100 px-6 py-5 dark:border-white/10">
+                <h2 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
                   Password & Security
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   Ensure your account is protected with a strong, secure
                   password.
                 </p>
@@ -486,10 +500,10 @@ export default function Settings() {
                   />
                 )}
 
-                <div className="mb-6 flex items-start gap-3 rounded-lg bg-blue-50/60 p-4 text-blue-900">
-                  <ShieldCheckIcon className="h-5 w-5 flex-shrink-0 text-blue-600 mt-0.5" />
-                  <div className="text-xs sm:text-sm leading-relaxed text-blue-700">
-                    <span className="font-semibold text-blue-900">
+                <div className="mb-6 flex items-start gap-3 rounded-lg bg-blue-50/60 p-4 text-blue-900 dark:bg-blue-400/10 dark:text-blue-200 dark:ring-1 dark:ring-inset dark:ring-blue-400/20">
+                  <ShieldCheckIcon className="h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
+                  <div className="text-xs sm:text-sm leading-relaxed text-blue-700 dark:text-blue-200/90">
+                    <span className="font-semibold text-blue-900 dark:text-blue-200">
                       Security Tip:
                     </span>{" "}
                     Use at least 8 characters with a blend of letters, numbers,
@@ -502,7 +516,7 @@ export default function Settings() {
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="currentPassword"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Current Password
                       </label>
                       <div className="mt-2">
@@ -514,7 +528,7 @@ export default function Settings() {
                           onChange={handlePasswordChange}
                           required
                           autoComplete="current-password"
-                          className="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                         />
                       </div>
                     </div>
@@ -522,7 +536,7 @@ export default function Settings() {
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="newPassword"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         New Password
                       </label>
                       <div className="mt-2">
@@ -535,10 +549,10 @@ export default function Settings() {
                           required
                           minLength={8}
                           autoComplete="new-password"
-                          className="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                         />
                       </div>
-                      <p className="mt-2 text-xs text-gray-500">
+                      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                         Must be at least 8 characters.
                       </p>
                     </div>
@@ -546,7 +560,7 @@ export default function Settings() {
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="confirmNewPassword"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Confirm New Password
                       </label>
                       <div className="mt-2">
@@ -559,17 +573,17 @@ export default function Settings() {
                           required
                           minLength={8}
                           autoComplete="new-password"
-                          className="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6">
+                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6 dark:border-white/10">
                     <button
                       type="submit"
                       disabled={passwordLoading}
-                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500">
                       {passwordLoading ? (
                         <>
                           <Spinner size={4} />
@@ -587,14 +601,14 @@ export default function Settings() {
 
           {/* PREFERENCES TAB */}
           {activeTab === "preferences" && (
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-              <div className="border-b border-gray-100 px-6 py-5">
-                <h2 className="text-lg font-semibold leading-6 text-gray-900">
+            <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-800/50">
+              <div className="border-b border-gray-100 px-6 py-5 dark:border-white/10">
+                <h2 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
                   App Preferences
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  Customize currency, calendar grid layout, and your target
-                  savings buffer.
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  Customize appearance, currency, calendar grid layout, and your
+                  target savings buffer.
                 </p>
               </div>
 
@@ -611,13 +625,66 @@ export default function Settings() {
                 )}
 
                 <form onSubmit={handlePreferencesSubmit} className="space-y-8">
+                  {/* Appearance / Theme Section */}
+                  <div>
+                    <label className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
+                      Appearance
+                    </label>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      Choose between light and dark themes, or match your
+                      system setting automatically.
+                    </p>
+                    <div className="mt-3 grid grid-cols-3 gap-3 sm:max-w-md">
+                      {[
+                        { value: "light", label: "Light", icon: SunIcon },
+                        { value: "dark", label: "Dark", icon: MoonIcon },
+                        {
+                          value: "system",
+                          label: "System",
+                          icon: ComputerDesktopIcon,
+                        },
+                      ].map(option => {
+                        const OptionIcon = option.icon;
+                        const isSelected =
+                          preferencesData.theme === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => {
+                              setPreferencesData(prev => ({
+                                ...prev,
+                                theme: option.value,
+                              }));
+                              setThemePreference(option.value, {
+                                persistToServer: false,
+                              });
+                            }}
+                            aria-pressed={isSelected}
+                            className={classNames(
+                              isSelected
+                                ? "border-indigo-600 bg-indigo-50/60 text-indigo-700 ring-1 ring-indigo-600 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400"
+                                : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10",
+                              "flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                            )}>
+                            <OptionIcon
+                              className="h-4 w-4 flex-shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{option.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* Currency & Layout Section */}
-                  <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-6 sm:gap-x-6">
+                  <div className="grid grid-cols-1 gap-y-6 border-t border-gray-100 pt-6 dark:border-white/10 sm:grid-cols-6 sm:gap-x-6">
                     {/* Currency Selector */}
                     <div className="sm:col-span-3">
                       <label
                         htmlFor="currency"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Display Currency
                       </label>
                       <div className="mt-2">
@@ -626,7 +693,7 @@ export default function Settings() {
                           name="currency"
                           value={preferencesData.currency}
                           onChange={handlePreferencesChange}
-                          className="block w-full rounded-md border-0 py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                          className="block w-full rounded-md border-0 bg-white py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 [&>option]:dark:bg-gray-800 [&>option]:dark:text-white sm:text-sm sm:leading-6">
                           {Object.entries(CURRENCIES).map(([code, item]) => (
                             <option key={code} value={code}>
                               {item.label}
@@ -634,7 +701,7 @@ export default function Settings() {
                           ))}
                         </select>
                       </div>
-                      <p className="mt-1.5 text-xs text-gray-500">
+                      <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                         Formats all bill amounts, totals, and input symbols
                         across the app.
                       </p>
@@ -644,7 +711,7 @@ export default function Settings() {
                     <div className="sm:col-span-3">
                       <label
                         htmlFor="weekStartsOn"
-                        className="block text-sm font-medium leading-6 text-gray-900">
+                        className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                         Calendar Week Starts On
                       </label>
                       <div className="mt-2">
@@ -653,12 +720,12 @@ export default function Settings() {
                           name="weekStartsOn"
                           value={preferencesData.weekStartsOn}
                           onChange={handlePreferencesChange}
-                          className="block w-full rounded-md border-0 py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                          className="block w-full rounded-md border-0 bg-white py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 [&>option]:dark:bg-gray-800 [&>option]:dark:text-white sm:text-sm sm:leading-6">
                           <option value={1}>Monday (AU / ISO Standard)</option>
                           <option value={0}>Sunday (US Standard)</option>
                         </select>
                       </div>
-                      <p className="mt-1.5 text-xs text-gray-500">
+                      <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                         Adjusts the start column of the month view calendar
                         grid.
                       </p>
@@ -666,16 +733,16 @@ export default function Settings() {
                   </div>
 
                   {/* Privacy Mode Section */}
-                  <div className="border-t border-gray-100 pt-6">
+                  <div className="border-t border-gray-100 pt-6 dark:border-white/10">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <EyeSlashIcon className="h-5 w-5 text-indigo-600" />
-                          <h3 className="text-base font-semibold leading-6 text-gray-900">
+                          <EyeSlashIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                          <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white">
                             Privacy Mode
                           </h3>
                         </div>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
                           Hide payday and income amounts across the calendar and
                           payday views without placeholders. You can also toggle
                           this anytime from the eye icon in the top navigation
@@ -692,9 +759,9 @@ export default function Settings() {
                         }
                         className={classNames(
                           preferencesData.privacyMode
-                            ? "bg-indigo-600"
-                            : "bg-gray-200",
-                          "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
+                            ? "bg-indigo-600 dark:bg-indigo-500"
+                            : "bg-gray-200 dark:bg-white/10",
+                          "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900"
                         )}>
                         <span className="sr-only">Enable privacy mode</span>
                         <span
@@ -711,14 +778,14 @@ export default function Settings() {
                   </div>
 
                   {/* Target Savings Buffer Section */}
-                  <div className="border-t border-gray-100 pt-6">
+                  <div className="border-t border-gray-100 pt-6 dark:border-white/10">
                     <div className="flex items-center gap-2 mb-1">
-                      <ShieldCheckIcon className="h-5 w-5 text-indigo-600" />
-                      <h3 className="text-base font-semibold leading-6 text-gray-900">
+                      <ShieldCheckIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                      <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white">
                         Target Savings Buffer
                       </h3>
                     </div>
-                    <p className="text-sm text-gray-500 mb-6">
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
                       Add a buffer to your daily target savings to protect
                       against unexpected expenses or minor bill fluctuations.
                     </p>
@@ -728,7 +795,7 @@ export default function Settings() {
                       <div className="sm:col-span-3">
                         <label
                           htmlFor="bufferType"
-                          className="block text-sm font-medium leading-6 text-gray-900">
+                          className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                           Buffer Mode
                         </label>
                         <div className="mt-2">
@@ -737,7 +804,7 @@ export default function Settings() {
                             name="bufferType"
                             value={preferencesData.bufferType}
                             onChange={handlePreferencesChange}
-                            className="block w-full rounded-md border-0 py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            className="block w-full rounded-md border-0 bg-white py-2 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 [&>option]:dark:bg-gray-800 [&>option]:dark:text-white sm:text-sm sm:leading-6">
                             <option value="none">No Buffer (Exact obligations)</option>
                             <option value="fixed">
                               Fixed Amount ({getCurrencySymbol(preferencesData.currency)})
@@ -754,14 +821,14 @@ export default function Settings() {
                         <div className="sm:col-span-3">
                           <label
                             htmlFor="bufferValue"
-                            className="block text-sm font-medium leading-6 text-gray-900">
+                            className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                             {preferencesData.bufferType === "fixed"
                               ? `Fixed Buffer (${getCurrencySymbol(preferencesData.currency)})`
                               : "Percentage Buffer (%)"}
                           </label>
                           <div className="relative mt-2 rounded-md shadow-sm">
                             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                              <span className="text-gray-500 sm:text-sm">
+                              <span className="text-gray-500 dark:text-gray-400 sm:text-sm">
                                 {preferencesData.bufferType === "fixed"
                                   ? getCurrencySymbol(preferencesData.currency)
                                   : "%"}
@@ -775,7 +842,7 @@ export default function Settings() {
                               step={preferencesData.bufferType === "fixed" ? "1" : "0.5"}
                               value={preferencesData.bufferValue}
                               onChange={handlePreferencesChange}
-                              className="block w-full rounded-md border-0 py-2 pl-7 pr-3 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                              className="block w-full rounded-md border-0 bg-white py-2 pl-7 pr-3 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                               placeholder="0"
                             />
                           </div>
@@ -786,14 +853,14 @@ export default function Settings() {
                     {/* Buffer Explanatory Box */}
                     {preferencesData.bufferType !== "none" &&
                       preferencesData.bufferValue > 0 && (
-                        <div className="mt-4 rounded-lg bg-indigo-50/70 p-4 border border-indigo-100 text-xs sm:text-sm text-indigo-900">
+                        <div className="mt-4 rounded-lg bg-indigo-50/70 p-4 border border-indigo-100 text-xs sm:text-sm text-indigo-900 dark:bg-indigo-500/10 dark:border-indigo-400/20 dark:text-indigo-200">
                           <span className="font-semibold">How it works: </span>
                           If your calculated bill obligations for a day are{" "}
                           <span className="font-semibold">
                             {getCurrencySymbol(preferencesData.currency)}500.00
                           </span>
                           , your Target Savings goal will be{" "}
-                          <span className="font-semibold text-indigo-700">
+                          <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                             {getCurrencySymbol(preferencesData.currency)}
                             {preferencesData.bufferType === "fixed"
                               ? (500 + Number(preferencesData.bufferValue)).toFixed(2)
@@ -811,11 +878,11 @@ export default function Settings() {
                       )}
                   </div>
 
-                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6">
+                  <div className="flex justify-end gap-x-3 border-t border-gray-100 pt-6 dark:border-white/10">
                     <button
                       type="submit"
                       disabled={preferencesLoading}
-                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+                      className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500">
                       {preferencesLoading ? (
                         <>
                           <Spinner size={4} />
@@ -835,12 +902,12 @@ export default function Settings() {
           {activeTab === "danger" && (
             <div className="space-y-6">
               {/* Export Data Card */}
-              <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-6 py-5">
-                  <h2 className="text-lg font-semibold leading-6 text-gray-900">
+              <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-800/50">
+                <div className="border-b border-gray-100 px-6 py-5 dark:border-white/10">
+                  <h2 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
                     Export Account Data
                   </h2>
-                  <p className="mt-1 text-sm text-gray-500">
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     Download a full JSON backup of your account profile, bills,
                     recurring schedules, and paydays.
                   </p>
@@ -856,7 +923,7 @@ export default function Settings() {
                     />
                   )}
 
-                  <p className="text-sm text-gray-600 mb-6">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
                     Your export file includes all event parameters, recurrence
                     rules (RRules), and preferences formatted for backup or data
                     portability.
@@ -866,7 +933,7 @@ export default function Settings() {
                     type="button"
                     onClick={handleExportData}
                     disabled={exportLoading}
-                    className="inline-flex items-center gap-x-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:opacity-50">
+                    className="inline-flex items-center gap-x-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:opacity-50 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15">
                     {exportLoading ? (
                       <>
                         <Spinner size={4} />
@@ -874,7 +941,7 @@ export default function Settings() {
                       </>
                     ) : (
                       <>
-                        <ArrowDownTrayIcon className="h-4 w-4 text-gray-500" />
+                        <ArrowDownTrayIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                         <span>Download Backup (.json)</span>
                       </>
                     )}
@@ -883,12 +950,12 @@ export default function Settings() {
               </div>
 
               {/* Delete Account Card */}
-              <div className="rounded-xl border border-red-200 bg-red-50/20 shadow-sm">
-                <div className="border-b border-red-100 px-6 py-5">
-                  <h2 className="text-lg font-semibold leading-6 text-red-900">
+              <div className="rounded-xl border border-red-200 bg-red-50/20 shadow-sm dark:border-red-500/20 dark:bg-red-500/[0.05]">
+                <div className="border-b border-red-100 px-6 py-5 dark:border-red-500/20">
+                  <h2 className="text-lg font-semibold leading-6 text-red-900 dark:text-red-300">
                     Danger Zone: Delete Account
                   </h2>
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">
                     Permanently delete your account and all associated bills and
                     paydays.
                   </p>
@@ -905,7 +972,7 @@ export default function Settings() {
                     />
                   )}
 
-                  <p className="text-sm text-gray-600 mb-6">
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
                     Once your account is deleted, all bills, paydays, and target
                     savings calculations will be permanently wiped from the
                     database. This action cannot be reversed.
@@ -919,21 +986,21 @@ export default function Settings() {
                         setDeleteAlert(null);
                         setDeletePassword("");
                       }}
-                      className="inline-flex items-center gap-x-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500">
+                      className="inline-flex items-center gap-x-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 dark:bg-red-500 dark:hover:bg-red-400">
                       <TrashIcon className="h-4 w-4" />
                       <span>Delete Account</span>
                     </button>
                   ) : (
                     <form
                       onSubmit={handleDeleteAccount}
-                      className="rounded-lg border border-red-200 bg-white p-6 max-w-lg space-y-4">
+                      className="rounded-lg border border-red-200 bg-white p-6 max-w-lg space-y-4 dark:border-red-500/30 dark:bg-gray-900/80">
                       <div className="flex items-start gap-2">
-                        <ExclamationTriangleIcon className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-                        <h4 className="text-sm font-semibold text-red-900">
+                        <ExclamationTriangleIcon className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5 dark:text-red-400" />
+                        <h4 className="text-sm font-semibold text-red-900 dark:text-red-300">
                           Confirm Account Deletion
                         </h4>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
                         Please enter your account password to confirm permanent
                         deletion.
                       </p>
@@ -941,7 +1008,7 @@ export default function Settings() {
                       <div>
                         <label
                           htmlFor="deletePassword"
-                          className="block text-xs font-medium text-gray-700">
+                          className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                           Account Password
                         </label>
                         <input
@@ -953,7 +1020,7 @@ export default function Settings() {
                           required
                           autoComplete="current-password"
                           placeholder="Enter your password"
-                          className="mt-1.5 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-600 sm:text-sm sm:leading-6"
+                          className="mt-1.5 block w-full rounded-md border-0 bg-white py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-red-500 sm:text-sm sm:leading-6"
                         />
                       </div>
 
@@ -961,7 +1028,7 @@ export default function Settings() {
                         <button
                           type="submit"
                           disabled={deleteLoading || !deletePassword}
-                          className="inline-flex items-center justify-center rounded-md bg-red-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:opacity-50">
+                          className="inline-flex items-center justify-center rounded-md bg-red-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-400">
                           {deleteLoading ? (
                             <>
                               <Spinner size={4} />
@@ -978,7 +1045,7 @@ export default function Settings() {
                             setDeletePassword("");
                             setDeleteAlert(null);
                           }}
-                          className="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                          className="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15">
                           Cancel
                         </button>
                       </div>

@@ -21,11 +21,11 @@ export default function Select(props) {
     <Listbox value={selected} onChange={setSelected}>
       {({ open }) => (
         <>
-          <Label className="block text-sm font-medium leading-6 text-gray-900">
+          <Label className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
             {label}
           </Label>
-          <div className={`relative ${className}`}>
-            <ListboxButton className="relative w-full cursor-default rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
+          <div className={`relative ${className || ""}`}>
+            <ListboxButton className="relative w-full cursor-default rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6">
               <span className="block truncate">{selected}</span>
               <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
                 <ChevronUpDownIcon
@@ -41,13 +41,15 @@ export default function Select(props) {
               leave="transition ease-in duration-100"
               leaveFrom="opacity-100"
               leaveTo="opacity-0">
-              <ListboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+              <ListboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:ring-white/10 sm:text-sm">
                 {options.map((option, i) => (
                   <ListboxOption
                     key={i}
                     className={({ focus }) =>
                       classNames(
-                        focus ? "bg-indigo-600 text-white" : "text-gray-900",
+                        focus
+                          ? "bg-indigo-600 text-white dark:bg-indigo-500"
+                          : "text-gray-900 dark:text-gray-200",
                         "relative cursor-default select-none py-2 pl-3 pr-9"
                       )
                     }
@@ -65,7 +67,9 @@ export default function Select(props) {
                         {selected ? (
                           <span
                             className={classNames(
-                              focus ? "text-white" : "text-indigo-600",
+                              focus
+                                ? "text-white"
+                                : "text-indigo-600 dark:text-indigo-400",
                               "absolute inset-y-0 right-0 flex items-center pr-4"
                             )}>
                             <CheckIcon className="h-5 w-5" aria-hidden="true" />

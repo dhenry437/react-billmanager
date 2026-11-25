@@ -14,6 +14,34 @@ export default function AuthContextProvider({ children }) {
       return false;
     }
   });
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      return saved === "light" || saved === "dark" || saved === "system"
+        ? saved
+        : "system";
+    } catch {
+      return "system";
+    }
+  });
+  const [systemDark, setSystemDark] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  const darkMode = theme === "dark" || (theme === "system" && systemDark);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = e => setSystemDark(e.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
 
   const getUserCallback = useCallback(async () => {
     const response = await getUser();
@@ -42,7 +70,51 @@ export default function AuthContextProvider({ children }) {
         // Ignore storage errors
       }
     }
+    if (
+      user?.preferences?.theme &&
+      ["light", "dark", "system"].includes(user.preferences.theme)
+    ) {
+      setTheme(user.preferences.theme);
+      try {
+        localStorage.setItem("theme", user.preferences.theme);
+      } catch {
+        // Ignore storage errors
+      }
+    }
   }, [user]);
+
+  const setThemePreference = useCallback(
+    async (nextTheme, { persistToServer = true } = {}) => {
+      if (!["light", "dark", "system"].includes(nextTheme)) return;
+      setTheme(nextTheme);
+      try {
+        localStorage.setItem("theme", nextTheme);
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (user && persistToServer) {
+        setUser(prevUser =>
+          prevUser
+            ? {
+                ...prevUser,
+                preferences: {
+                  ...(prevUser.preferences || {}),
+                  theme: nextTheme,
+                },
+              }
+            : prevUser
+        );
+        await updatePreferences({ theme: nextTheme });
+      }
+    },
+    [user]
+  );
+
+  const toggleDarkMode = useCallback(async () => {
+    const nextTheme = darkMode ? "light" : "dark";
+    await setThemePreference(nextTheme);
+  }, [darkMode, setThemePreference]);
 
   const togglePrivacyMode = useCallback(async () => {
     const nextValue = !privacyMode;
@@ -84,11 +156,24 @@ export default function AuthContextProvider({ children }) {
       loading,
       privacyMode,
       togglePrivacyMode,
+      theme,
+      darkMode,
+      setThemePreference,
+      toggleDarkMode,
       setUser,
       signInUser,
       signOutUser,
     }),
-    [user, loading, privacyMode, togglePrivacyMode]
+    [
+      user,
+      loading,
+      privacyMode,
+      togglePrivacyMode,
+      theme,
+      darkMode,
+      setThemePreference,
+      toggleDarkMode,
+    ]
   );
 
   return (

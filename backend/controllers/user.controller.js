@@ -185,6 +185,7 @@ const updatePreferences = async (req, res) => {
     bufferType: z.enum(["none", "fixed", "percentage"]).optional(),
     bufferValue: z.number().min(0).optional(),
     privacyMode: z.boolean().optional(),
+    theme: z.enum(["light", "dark", "system"]).optional(),
   });
 
   const result = updatePreferencesSchema.safeParse(req.body);

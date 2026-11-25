@@ -81,3 +81,12 @@ export const formatCurrency = (amount, currencyCode = activeCurrency) => {
   }).format(amount);
 };
 
+export const scrollToTop = () => {
+  const container = document.getElementById("app-scroll-container");
+  if (container) {
+    container.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }
+};
+

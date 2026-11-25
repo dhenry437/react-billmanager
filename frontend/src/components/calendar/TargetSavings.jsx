@@ -16,7 +16,7 @@ export default function TargetSavings(props) {
           event.stopPropagation();
           setBreakdownModalOpen(true);
         }}
-        className="inline-flex items-center rounded-md bg-gray-50 hover:bg-gray-200 px-1.5 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10 cursor-pointer"
+        className="inline-flex items-center rounded-md bg-gray-50 hover:bg-gray-200 px-1.5 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10 cursor-pointer transition-colors dark:bg-gray-400/10 dark:text-gray-300 dark:ring-gray-400/20 dark:hover:bg-gray-400/20"
       >
         {formatCurrency(amount)}
       </button>

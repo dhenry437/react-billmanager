@@ -203,6 +203,7 @@ describe("user.controller.js", () => {
         bufferType: "percentage",
         bufferValue: 15,
         privacyMode: true,
+        theme: "dark",
       };
 
       const mockUpdated = {
@@ -212,6 +213,7 @@ describe("user.controller.js", () => {
         bufferType: "percentage",
         bufferValue: 15,
         privacyMode: true,
+        theme: "dark",
       };
       userService.updateUserPreferencesInDb.mockResolvedValue(mockUpdated);
 

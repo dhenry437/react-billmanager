@@ -5,6 +5,7 @@ import { format, isAfter, isValid, parseISO } from "date-fns";
 import {
   getCurrencySymbol,
   getOrdinalWeekdayOfMonth,
+  scrollToTop,
   titleCase,
 } from "../util";
 import { createEvent, getEventById, updateEvent } from "../data/repository";
@@ -119,11 +120,7 @@ export const EventForm = () => {
 
       if (response.data.alert) {
         // Scroll to top to show alert
-        window.scrollTo({
-          top: 0,
-          left: 0,
-          behavior: "smooth",
-        });
+        scrollToTop();
       }
     } else {
       setLoading({ ...loading, form: false });
@@ -131,11 +128,7 @@ export const EventForm = () => {
 
       if (response.data.alert) {
         // Scroll to top to show alert
-        window.scrollTo({
-          top: 0,
-          left: 0,
-          behavior: "smooth",
-        });
+        scrollToTop();
       }
     }
   };
@@ -143,7 +136,7 @@ export const EventForm = () => {
   return (
     <div className="mx-auto max-w-lg">
       <header>
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-gray-900">
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">
           {eventId ? `Edit ${eventType}` : `Add a new ${eventType}`}
         </h1>
       </header>
@@ -158,11 +151,11 @@ export const EventForm = () => {
         />
       )}
       <form onSubmit={handleSubmit}>
-        <div className="mt-6 grid  gap-x-6 gap-y-6 grid-cols-6">
+        <div className="mt-6 grid gap-x-6 gap-y-6 grid-cols-6">
           <div className="col-span-full">
             <label
               htmlFor="name"
-              className="block text-sm font-medium leading-6 text-gray-900">
+              className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
               {titleCase(eventType)} name
             </label>
             <div className="mt-2">
@@ -174,7 +167,7 @@ export const EventForm = () => {
                 type="text"
                 autoComplete="off"
                 maxLength={100}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                className="block w-full rounded-md border-0 bg-white py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                 required
               />
             </div>
@@ -184,12 +177,12 @@ export const EventForm = () => {
             <div className="col-span-full">
               <label
                 htmlFor="amount"
-                className="block text-sm font-medium leading-6 text-gray-900">
+                className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                 Amount
               </label>
               <div className="relative mt-2 rounded-md shadow-sm">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <span className="text-gray-500 sm:text-sm">
+                  <span className="text-gray-500 dark:text-gray-400 sm:text-sm">
                     {getCurrencySymbol()}
                   </span>
                 </div>
@@ -200,7 +193,7 @@ export const EventForm = () => {
                   value={fields.amount}
                   onChange={handleInputChange}
                   min={0.01}
-                  className="block w-full rounded-md border-0 py-1.5 pl-7 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                  className="block w-full rounded-md border-0 bg-white py-1.5 pl-7 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                   placeholder="0.00"
                   step={0.01}
                   required
@@ -212,7 +205,7 @@ export const EventForm = () => {
           <div className="col-span-full">
             <label
               htmlFor="description"
-              className="block text-sm font-medium leading-6 text-gray-900">
+              className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
               Description
             </label>
             <div className="mt-2">
@@ -222,7 +215,7 @@ export const EventForm = () => {
                 name="description"
                 value={fields.description}
                 onChange={handleInputChange}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                className="block w-full rounded-md border-0 bg-white py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
               />
             </div>
           </div>
@@ -230,7 +223,7 @@ export const EventForm = () => {
           <div className="col-span-full">
             <label
               htmlFor="date"
-              className="block text-sm font-medium leading-6 text-gray-900">
+              className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
               {fields.recurring ? "Start date" : "Date"}
             </label>
             <div className="mt-2">
@@ -241,7 +234,7 @@ export const EventForm = () => {
                 onChange={handleInputChange}
                 type="date"
                 autoComplete="off"
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                className="block w-full rounded-md border-0 bg-white py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                 required
               />
             </div>
@@ -252,10 +245,10 @@ export const EventForm = () => {
               <div className="min-w-0 flex-1 text-sm leading-6">
                 <label
                   htmlFor="recurring"
-                  className="font-medium text-gray-900">
+                  className="font-medium text-gray-900 dark:text-gray-200">
                   Recurring?
                 </label>
-                <p id="recurring" className="text-gray-500">
+                <p id="recurring" className="text-gray-500 dark:text-gray-400">
                   Most {eventType}s tend to be recurring
                 </p>
               </div>
@@ -267,7 +260,7 @@ export const EventForm = () => {
                   type="checkbox"
                   checked={fields.recurring}
                   onChange={handleCheckboxChange}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                 />
               </div>
             </div>
@@ -275,7 +268,7 @@ export const EventForm = () => {
 
           {fields.recurring && (
             <>
-              <div className="col-span-1 col-start-1 flex items-center">
+              <div className="col-span-1 col-start-1 flex items-center text-sm font-medium text-gray-900 dark:text-gray-200">
                 Every
               </div>
               <div className="col-span-1">
@@ -287,7 +280,7 @@ export const EventForm = () => {
                   type="number"
                   min={1}
                   autoComplete="off"
-                  className="block w-full rounded-md border-0 py-1.5 pr-1 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                  className="block w-full rounded-md border-0 bg-white py-1.5 pr-1 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                   required
                 />
               </div>
@@ -326,13 +319,13 @@ export const EventForm = () => {
                             onChange={handleInputChange}
                             checked={fields.recurringMonthly === "nth"}
                             type="radio"
-                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                           />
                         </div>
                         <div className="ml-3 text-sm leading-6">
                           <label
                             htmlFor="recurringMonthlyNth"
-                            className="flex items-center font-medium text-gray-900">
+                            className="flex items-center font-medium text-gray-900 dark:text-gray-200">
                             Monthly on the{" "}
                             {isDateValid
                               ? `${getOrdinalWeekdayOfMonth(parsedDate)} ${format(
@@ -352,13 +345,13 @@ export const EventForm = () => {
                             onChange={handleInputChange}
                             checked={fields.recurringMonthly === "date"}
                             type="radio"
-                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                           />
                         </div>
                         <div className="ml-3 text-sm leading-6">
                           <label
                             htmlFor="recurringMonthlyDate"
-                            className="font-medium text-gray-900">
+                            className="font-medium text-gray-900 dark:text-gray-200">
                             Monthly on the{" "}
                             {isDateValid
                               ? format(parsedDate, "do")
@@ -367,7 +360,7 @@ export const EventForm = () => {
                         </div>
                       </div>
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                       Hint: Use start date to change the day or date
                     </p>
                   </fieldset>
@@ -375,10 +368,10 @@ export const EventForm = () => {
               )}
 
               <div className="col-span-full">
-                <label className="text-base font-semibold text-gray-900">
+                <label className="text-base font-semibold text-gray-900 dark:text-white">
                   Ends
                 </label>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   When should the recurrence end?
                 </p>
                 <fieldset className="mt-4">
@@ -393,11 +386,11 @@ export const EventForm = () => {
                           onChange={handleInputChange}
                           checked={fields.recurringEnds === "never"}
                           type="radio"
-                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                         />
                         <label
                           htmlFor="endsNever"
-                          className="ml-3 block text-sm font-medium leading-6 text-gray-900">
+                          className="ml-3 block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                           Never
                         </label>
                       </div>
@@ -411,11 +404,11 @@ export const EventForm = () => {
                           onChange={handleInputChange}
                           checked={fields.recurringEnds === "on"}
                           type="radio"
-                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                         />
                         <label
                           htmlFor="endsOn"
-                          className="ml-3 block text-sm font-medium leading-6 text-gray-900">
+                          className="ml-3 block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                           On
                         </label>
                       </div>
@@ -428,7 +421,7 @@ export const EventForm = () => {
                           type="date"
                           min={isDateValid ? fields.date : undefined}
                           autoComplete="off"
-                          className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          className="block w-full rounded-md border-0 bg-white py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                           required={fields.recurringEnds === "on"}
                         />
                       </div>
@@ -442,11 +435,11 @@ export const EventForm = () => {
                           onChange={handleInputChange}
                           checked={fields.recurringEnds === "after"}
                           type="radio"
-                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                          className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-indigo-500 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900 dark:checked:border-indigo-500 dark:checked:bg-indigo-500"
                         />
                         <label
                           htmlFor="endsAfter"
-                          className="ml-3 block text-sm font-medium leading-6 text-gray-900">
+                          className="ml-3 block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">
                           After
                         </label>
                       </div>
@@ -459,15 +452,15 @@ export const EventForm = () => {
                             value={fields.recurringEndsAfterN}
                             onChange={handleInputChange}
                             min={fields.recurringEnds === "after" ? 1 : undefined}
-                            className="block w-full rounded-md border-0 py-1.5 sm:pr-[98px] text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                            className="block w-full rounded-md border-0 bg-white py-1.5 sm:pr-[98px] text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:placeholder:text-gray-500 dark:focus:ring-indigo-500 sm:text-sm sm:leading-6"
                             required={fields.recurringEnds === "after"}
                           />
                           <div className="hidden sm:flex pointer-events-none absolute inset-y-0 right-0 items-center pr-3">
-                            <span className="text-gray-500 text-sm">
+                            <span className="text-gray-500 dark:text-gray-400 text-sm">
                               occurrences
                             </span>
                           </div>
-                          <div className="flex justify-end sm:hidden text-gray-500 text-sm ">
+                          <div className="flex justify-end sm:hidden text-gray-500 dark:text-gray-400 text-sm">
                             <span>occurrences</span>
                           </div>
                         </div>
@@ -482,7 +475,7 @@ export const EventForm = () => {
           <div className="col-span-full">
             <button
               type="submit"
-              className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500">
               {loading.form ? (
                 <>
                   <Spinner />
