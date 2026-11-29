@@ -401,8 +401,48 @@ describe("calendar.controller.js", () => {
       expect(
         testResult.find(d => d.date === "2025-10-14").targetSavings.breakdown
       ).toContainEqual(
-        expect.objectContaining({ name: "Rent", amount: 1200 })
+        expect.objectContaining({
+          name: "Rent",
+          amount: 1200,
+          calculation: {
+            type: "full",
+            billAmount: 1200,
+          },
+        })
       );
+    });
+
+    it("should include equation calculation metadata on breakdown items and buffer", () => {
+      const bufferedResult = calculateDailyTargetSavings(
+        monthViewDates,
+        allBillEvents,
+        allPaydayEvents,
+        { bufferType: "percentage", bufferValue: 10 }
+      );
+
+      const sept16 = bufferedResult.find(d => d.date === "2025-09-16").targetSavings;
+      expect(sept16.bufferType).toBe("percentage");
+      expect(sept16.bufferValue).toBe(10);
+
+      const helloFresh = sept16.breakdown.find(b => b.name === "Hello Fresh");
+      expect(helloFresh.calculation).toEqual({
+        type: "occurrences",
+        billAmount: 85,
+        remainingOccurrences: 2,
+        occurrencesInPaydayCycle: 2,
+      });
+
+      const gas = sept16.breakdown.find(b => b.name === "Gas");
+      expect(gas.calculation).toEqual(
+        expect.objectContaining({
+          type: "paydays",
+          billAmount: 75,
+        })
+      );
+      expect(
+        (gas.calculation.passedPaydays / gas.calculation.totalPaydays) *
+          gas.calculation.billAmount
+      ).toBeCloseTo(gas.amount, 5);
     });
   });
 });

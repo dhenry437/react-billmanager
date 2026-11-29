@@ -4,7 +4,7 @@ import BreakdownModal from "./BreakdownModal";
 import { formatCurrency } from "../../util";
 
 export default function MobileCalendarTargetSavings(props) {
-  const { targetSavings } = props;
+  const { targetSavings, date } = props;
   const { amount, breakdown } = targetSavings || {};
 
   const [breakdownModalOpen, setBreakdownModalOpen] = useState(false);
@@ -33,6 +33,7 @@ export default function MobileCalendarTargetSavings(props) {
           setBreakdownModalOpen={setBreakdownModalOpen}
           breakdown={breakdown}
           targetSavings={targetSavings}
+          date={date}
         />
       )}
     </li>
@@ -41,4 +42,5 @@ export default function MobileCalendarTargetSavings(props) {
 
 MobileCalendarTargetSavings.propTypes = {
   targetSavings: PropTypes.object,
+  date: PropTypes.string,
 };

@@ -289,6 +289,7 @@ export default function Calendar() {
                       {dailyTargetSavings.find((x) => x.date === date) && (
                         <div className="hidden lg:block">
                           <TargetSavings
+                            date={date}
                             targetSavings={
                               dailyTargetSavings.find((x) => x.date === date)
                                 .targetSavings
@@ -312,6 +313,7 @@ export default function Calendar() {
         </div>
 
         <MobileCalendarEvents
+          date={selectedDate}
           events={events.filter((x) => x.date === selectedDate)}
           getEventColour={getEventColour}
           targetSavings={

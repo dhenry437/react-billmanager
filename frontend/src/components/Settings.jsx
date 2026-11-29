@@ -25,6 +25,7 @@ import {
   SunIcon,
   MoonIcon,
   ComputerDesktopIcon,
+  VariableIcon,
 } from "@heroicons/react/24/outline";
 
 function classNames(...classes) {
@@ -63,8 +64,10 @@ export default function Settings() {
     bufferType: "none",
     bufferValue: 0,
     privacyMode: false,
+    showBreakdownEquations: false,
     theme: theme || "system",
   });
+
   const [preferencesAlert, setPreferencesAlert] = useState(null);
   const [preferencesLoading, setPreferencesLoading] = useState(false);
 
@@ -92,6 +95,9 @@ export default function Settings() {
           bufferType: user.preferences.bufferType || "none",
           bufferValue: Number(user.preferences.bufferValue) || 0,
           privacyMode: Boolean(user.preferences.privacyMode),
+          showBreakdownEquations: Boolean(
+            user.preferences.showBreakdownEquations
+          ),
           theme: user.preferences.theme || "system",
         });
       }
@@ -768,6 +774,52 @@ export default function Settings() {
                           aria-hidden="true"
                           className={classNames(
                             preferencesData.privacyMode
+                              ? "translate-x-5"
+                              : "translate-x-0",
+                            "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                          )}
+                        />
+                      </Switch>
+                    </div>
+                  </div>
+
+                  {/* Breakdown Equations Section */}
+                  <div className="border-t border-gray-100 pt-6 dark:border-white/10">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <VariableIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                          <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white">
+                            Show Breakdown Equations
+                          </h3>
+                        </div>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Display the payday fraction or cycle formula behind
+                          each bill in the Target Savings Breakdown modal. You
+                          can also toggle this directly inside the modal.
+                        </p>
+                      </div>
+                      <Switch
+                        checked={preferencesData.showBreakdownEquations}
+                        onChange={checked =>
+                          setPreferencesData(prev => ({
+                            ...prev,
+                            showBreakdownEquations: checked,
+                          }))
+                        }
+                        className={classNames(
+                          preferencesData.showBreakdownEquations
+                            ? "bg-indigo-600 dark:bg-indigo-500"
+                            : "bg-gray-200 dark:bg-white/10",
+                          "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-900"
+                        )}>
+                        <span className="sr-only">
+                          Show breakdown equations
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={classNames(
+                            preferencesData.showBreakdownEquations
                               ? "translate-x-5"
                               : "translate-x-0",
                             "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"

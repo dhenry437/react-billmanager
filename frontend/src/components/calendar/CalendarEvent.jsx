@@ -27,7 +27,7 @@ export default function CalendarEvent(props) {
   const { privacyMode } = useContext(AuthContext);
   const [breakdownModalOpen, setBreakdownModalOpen] = useState(false);
 
-  const { id, name, amount, type, breakdown } = props;
+  const { id, name, amount, type, breakdown, date } = props;
   const styles = EVENT_STYLES[type] || EVENT_STYLES.deposit;
 
   const calendarEventContent = (
@@ -66,6 +66,7 @@ export default function CalendarEvent(props) {
             breakdownModalOpen={breakdownModalOpen}
             setBreakdownModalOpen={setBreakdownModalOpen}
             breakdown={breakdown}
+            date={date}
           />
         </>
       ) : (
@@ -83,4 +84,5 @@ CalendarEvent.propTypes = {
   amount: PropTypes.number.isRequired,
   type: PropTypes.string.isRequired,
   breakdown: PropTypes.array,
+  date: PropTypes.string,
 };

@@ -40,6 +40,7 @@ export default function CalendarEvents(props) {
                 return (
                   <CalendarEvent
                     key="deposit"
+                    date={date}
                     name="Deposit"
                     amount={amount}
                     type="deposit"

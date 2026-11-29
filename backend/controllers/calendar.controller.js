@@ -423,6 +423,7 @@ const calculateDailyTargetSavings = (
       const billRule = bill.rrule;
       let billProportion = 0;
       let nextBillOccurrence = null;
+      let calculation = null;
 
       if (lastPayday && nextPayday) {
         const paydayCycleStart = lastPayday;
@@ -444,6 +445,12 @@ const calculateDailyTargetSavings = (
           );
           billProportion = bill.amount * remainingOccurrences.length;
           nextBillOccurrence = remainingOccurrences[0]; // Not perfect, but an approximation
+          calculation = {
+            type: "occurrences",
+            billAmount: bill.amount,
+            remainingOccurrences: remainingOccurrences.length,
+            occurrencesInPaydayCycle,
+          };
         } else {
           nextBillOccurrence = billRule.after(currentDay);
           if (nextBillOccurrence) {
@@ -515,8 +522,18 @@ const calculateDailyTargetSavings = (
             if (totalPaydaysInBillCycle > 0) {
               const proportion = passedPaydaysInCycle / totalPaydaysInBillCycle;
               billProportion = bill.amount * proportion;
+              calculation = {
+                type: "paydays",
+                billAmount: bill.amount,
+                passedPaydays: passedPaydaysInCycle,
+                totalPaydays: totalPaydaysInBillCycle,
+              };
             } else {
               billProportion = bill.amount;
+              calculation = {
+                type: "full",
+                billAmount: bill.amount,
+              };
             }
           }
         }
@@ -530,6 +547,7 @@ const calculateDailyTargetSavings = (
           id: id,
           description: description,
           nextBillOccurrenceDate: nextBillOccurrence,
+          calculation,
         });
       }
     }
@@ -557,6 +575,8 @@ const calculateDailyTargetSavings = (
         amount: totalNeededForDay,
         baseAmount: baseTotalNeeded,
         bufferAmount: bufferAmount,
+        bufferType: bufferAmount > 0 ? bufferType : "none",
+        bufferValue: bufferAmount > 0 ? bufferValue : 0,
         breakdown: breakdownForThisDay,
       },
     });

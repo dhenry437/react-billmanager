@@ -4,7 +4,7 @@ import BreakdownModal from "./BreakdownModal";
 import { formatCurrency } from "../../util";
 
 export default function MobileCalendarDeposit(props) {
-  const { deposit } = props;
+  const { deposit, date } = props;
   const { amount, breakdown } = deposit;
 
   const [breakdownModalOpen, setBreakdownModalOpen] = useState(false);
@@ -26,6 +26,7 @@ export default function MobileCalendarDeposit(props) {
         breakdownModalOpen={breakdownModalOpen}
         setBreakdownModalOpen={setBreakdownModalOpen}
         breakdown={breakdown}
+        date={date}
       />
     </li>
   );
@@ -33,4 +34,5 @@ export default function MobileCalendarDeposit(props) {
 
 MobileCalendarDeposit.propTypes = {
   deposit: PropTypes.object.isRequired,
+  date: PropTypes.string,
 };

@@ -14,6 +14,13 @@ export default function AuthContextProvider({ children }) {
       return false;
     }
   });
+  const [showBreakdownEquations, setShowBreakdownEquations] = useState(() => {
+    try {
+      return localStorage.getItem("showBreakdownEquations") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem("theme");
@@ -65,6 +72,17 @@ export default function AuthContextProvider({ children }) {
         localStorage.setItem(
           "privacyMode",
           String(user.preferences.privacyMode)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (typeof user?.preferences?.showBreakdownEquations === "boolean") {
+      setShowBreakdownEquations(user.preferences.showBreakdownEquations);
+      try {
+        localStorage.setItem(
+          "showBreakdownEquations",
+          String(user.preferences.showBreakdownEquations)
         );
       } catch {
         // Ignore storage errors
@@ -141,6 +159,31 @@ export default function AuthContextProvider({ children }) {
     }
   }, [privacyMode, user]);
 
+  const toggleShowBreakdownEquations = useCallback(async () => {
+    const nextValue = !showBreakdownEquations;
+    setShowBreakdownEquations(nextValue);
+    try {
+      localStorage.setItem("showBreakdownEquations", String(nextValue));
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (user) {
+      setUser(prevUser =>
+        prevUser
+          ? {
+              ...prevUser,
+              preferences: {
+                ...(prevUser.preferences || {}),
+                showBreakdownEquations: nextValue,
+              },
+            }
+          : prevUser
+      );
+      await updatePreferences({ showBreakdownEquations: nextValue });
+    }
+  }, [showBreakdownEquations, user]);
+
   const signInUser = user => {
     setUser(user);
   };
@@ -156,6 +199,8 @@ export default function AuthContextProvider({ children }) {
       loading,
       privacyMode,
       togglePrivacyMode,
+      showBreakdownEquations,
+      toggleShowBreakdownEquations,
       theme,
       darkMode,
       setThemePreference,
@@ -169,6 +214,8 @@ export default function AuthContextProvider({ children }) {
       loading,
       privacyMode,
       togglePrivacyMode,
+      showBreakdownEquations,
+      toggleShowBreakdownEquations,
       theme,
       darkMode,
       setThemePreference,

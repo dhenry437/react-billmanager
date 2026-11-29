@@ -203,6 +203,7 @@ describe("user.controller.js", () => {
         bufferType: "percentage",
         bufferValue: 15,
         privacyMode: true,
+        showBreakdownEquations: true,
         theme: "dark",
       };
 
@@ -213,6 +214,7 @@ describe("user.controller.js", () => {
         bufferType: "percentage",
         bufferValue: 15,
         privacyMode: true,
+        showBreakdownEquations: true,
         theme: "dark",
       };
       userService.updateUserPreferencesInDb.mockResolvedValue(mockUpdated);

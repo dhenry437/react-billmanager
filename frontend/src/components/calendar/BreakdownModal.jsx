@@ -1,25 +1,44 @@
 import PropTypes from "prop-types";
-import { Fragment, useState, useRef, useEffect } from "react";
+import { Fragment, useState, useRef, useEffect, useContext } from "react";
 import {
   CalculatorIcon,
   CheckIcon,
   ClipboardDocumentIcon,
   CurrencyDollarIcon,
   ShieldCheckIcon,
+  VariableIcon,
   XMarkIcon,
 } from "@heroicons/react/20/solid";
 import {
   Dialog,
   DialogPanel,
+  DialogTitle,
   Transition,
   TransitionChild,
 } from "@headlessui/react";
+import { format, isValid, parseISO } from "date-fns";
 import { Link } from "react-router-dom";
 import { formatCurrency, getCurrencySymbol } from "../../util";
+import AuthContext from "../../hooks/AuthContext";
 
 export default function BreakdownModal(props) {
-  const { breakdownModalOpen, setBreakdownModalOpen, breakdown, targetSavings } =
-    props;
+  const {
+    showBreakdownEquations: equationsOpen = false,
+    toggleShowBreakdownEquations,
+  } = useContext(AuthContext) || {};
+  const {
+    breakdownModalOpen,
+    setBreakdownModalOpen,
+    breakdown,
+    targetSavings,
+    date,
+  } = props;
+
+  const parsedDate = typeof date === "string" ? parseISO(date) : date;
+  const formattedDate =
+    parsedDate && isValid(parsedDate)
+      ? format(parsedDate, "EEEE, d MMMM yyyy")
+      : date || "Target savings breakdown";
 
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [currentBalance, setCurrentBalance] = useState("");
@@ -41,7 +60,56 @@ export default function BreakdownModal(props) {
       ? breakdown.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
       : 0);
 
+  const baseAmount = targetSavings?.baseAmount ?? 0;
   const bufferAmount = targetSavings?.bufferAmount || 0;
+  const bufferType = targetSavings?.bufferType;
+  const bufferValue = targetSavings?.bufferValue;
+
+  const hasEquations =
+    Boolean(breakdown?.some((item) => item.calculation)) || bufferAmount > 0;
+
+  const formatItemEquation = (calculation) => {
+    if (!calculation) return null;
+    const {
+      type,
+      billAmount,
+      passedPaydays,
+      totalPaydays,
+      remainingOccurrences,
+    } = calculation;
+    if (type === "paydays") {
+      return `${formatCurrency(billAmount)} × ${passedPaydays}/${totalPaydays} ${
+        totalPaydays === 1 ? "payday" : "paydays"
+      }`;
+    }
+    if (type === "occurrences") {
+      return `${formatCurrency(billAmount)} × ${remainingOccurrences} in pay cycle`;
+    }
+    if (type === "full") {
+      return `${formatCurrency(billAmount)} × 100% (due before payday)`;
+    }
+    return null;
+  };
+
+  const formatDueDate = (dateVal) => {
+    if (!dateVal) return null;
+    const isoStr =
+      dateVal instanceof Date ? dateVal.toISOString() : String(dateVal);
+    const parsed = parseISO(isoStr.slice(0, 10));
+    if (!isValid(parsed)) return null;
+    const showYear =
+      parsedDate &&
+      isValid(parsedDate) &&
+      parsed.getFullYear() !== parsedDate.getFullYear();
+    return `Due ${format(parsed, showYear ? "d MMM yyyy" : "d MMM")}`;
+  };
+
+  const bufferEquation =
+    bufferAmount > 0
+      ? bufferType === "percentage" && bufferValue > 0
+        ? `${formatCurrency(baseAmount)} × ${bufferValue}%`
+        : `Fixed ${formatCurrency(bufferAmount)} buffer`
+      : null;
 
   const balanceNum = parseFloat(currentBalance);
   const hasValidBalance = !isNaN(balanceNum) && currentBalance.trim() !== "";
@@ -85,8 +153,20 @@ export default function BreakdownModal(props) {
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <DialogPanel className="relative flex flex-col max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-4rem)] transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all dark:bg-gray-800 dark:ring-1 dark:ring-white/10 sm:my-8 sm:w-full max-w-fit sm:p-6 sm:pt-9">
-                <div className="absolute right-0 top-0 hidden pr-4 pt-4 sm:block z-10">
+              <DialogPanel className="relative flex flex-col max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-4rem)] w-full max-w-md transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all dark:bg-gray-800 dark:ring-1 dark:ring-white/10 sm:my-8 sm:p-6">
+                <div className="flex items-start justify-between pb-3 border-b border-gray-200 dark:border-white/10 shrink-0">
+                  <div>
+                    <DialogTitle
+                      as="h3"
+                      className="text-base font-semibold leading-6 text-gray-900 dark:text-white"
+                    >
+                      {formattedDate}
+                    </DialogTitle>
+                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                      {targetSavings ? "Target savings" : "Deposit"}:{" "}
+                      {formatCurrency(totalTarget)}
+                    </p>
+                  </div>
                   <button
                     type="button"
                     className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:bg-transparent dark:text-gray-400 dark:hover:text-gray-200 dark:focus:ring-offset-gray-800"
@@ -96,16 +176,33 @@ export default function BreakdownModal(props) {
                     <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                   </button>
                 </div>
-                <div className="pt-2 pb-4 flow-root pl-3 pr-4 sm:pr-5 overflow-y-auto flex-1 min-h-0 no-scrollbar">
+
+                <div className="mt-4 py-1 flow-root overflow-y-auto flex-1 min-h-0 no-scrollbar">
                   {(breakdown && breakdown.length > 0) || bufferAmount > 0 ? (
-                    <ul role="list" className="-mb-8">
+                    <ul
+                      role="list"
+                      className={equationsOpen ? "-mb-6" : "-mb-8"}
+                    >
                       {breakdown?.map((breakdownItem, i) => {
-                        const { name, amount, id, description } = breakdownItem;
+                        const {
+                          name,
+                          amount,
+                          id,
+                          description,
+                          nextBillOccurrenceDate,
+                          calculation,
+                        } = breakdownItem;
+                        const equation = formatItemEquation(calculation);
+                        const dueLabel = formatDueDate(nextBillOccurrenceDate);
 
                         return (
                           <li key={i}>
                             <Link to={id ? `/bills/${id}` : "/bills"}>
-                              <div className="relative pb-8">
+                              <div
+                                className={`relative ${
+                                  equationsOpen ? "pb-6" : "pb-8"
+                                }`}
+                              >
                                 {i !== breakdown.length - 1 || bufferAmount > 0 ? (
                                   <span
                                     className="absolute left-4 top-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-white/10"
@@ -121,19 +218,35 @@ export default function BreakdownModal(props) {
                                       />
                                     </span>
                                   </div>
-                                  <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
-                                    <div>
-                                      <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                        {name}
-                                        {"  "}
-                                        <span className="font-normal text-gray-500 dark:text-gray-400">
-                                          {description}
+                                  <div className="min-w-0 flex-1 pt-1.5">
+                                    <div className="flex justify-between space-x-4">
+                                      <div>
+                                        <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                          {name}
+                                          {"  "}
+                                          <span className="font-normal text-gray-500 dark:text-gray-400">
+                                            {description}
+                                          </span>
+                                        </p>
+                                      </div>
+                                      <div className="whitespace-nowrap text-right text-sm text-gray-500 tabular-nums dark:text-gray-400">
+                                        <span>{formatCurrency(amount)}</span>
+                                      </div>
+                                    </div>
+                                    {equationsOpen && equation && (
+                                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                                        {dueLabel ? (
+                                          <span className="text-xs text-gray-400 dark:text-gray-500">
+                                            {dueLabel}
+                                          </span>
+                                        ) : (
+                                          <span />
+                                        )}
+                                        <span className="inline-flex items-center rounded-md bg-gray-50 px-1.5 py-0.5 text-xs font-medium text-gray-600 tabular-nums ring-1 ring-inset ring-gray-500/10 dark:bg-gray-400/10 dark:text-gray-300 dark:ring-gray-400/20">
+                                          {equation}
                                         </span>
-                                      </p>
-                                    </div>
-                                    <div className="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
-                                      <span>{formatCurrency(amount)}</span>
-                                    </div>
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -143,7 +256,11 @@ export default function BreakdownModal(props) {
                       })}
                       {bufferAmount > 0 && (
                         <li key="buffer-item">
-                          <div className="relative pb-8">
+                          <div
+                            className={`relative ${
+                              equationsOpen ? "pb-6" : "pb-8"
+                            }`}
+                          >
                             <div className="relative flex space-x-3">
                               <div>
                                 <span className="bg-indigo-600 h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:bg-indigo-500 dark:ring-gray-800">
@@ -153,19 +270,28 @@ export default function BreakdownModal(props) {
                                   />
                                 </span>
                               </div>
-                              <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
-                                <div>
-                                  <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                    Buffer
-                                    {"  "}
-                                    <span className="font-normal text-gray-500 dark:text-gray-400">
-                                      Target savings buffer
+                              <div className="min-w-0 flex-1 pt-1.5">
+                                <div className="flex justify-between space-x-4">
+                                  <div>
+                                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                      Buffer
+                                      {"  "}
+                                      <span className="font-normal text-gray-500 dark:text-gray-400">
+                                        Target savings buffer
+                                      </span>
+                                    </p>
+                                  </div>
+                                  <div className="whitespace-nowrap text-right text-sm text-gray-500 tabular-nums dark:text-gray-400">
+                                    <span>{formatCurrency(bufferAmount)}</span>
+                                  </div>
+                                </div>
+                                {equationsOpen && bufferEquation && (
+                                  <div className="mt-1.5 flex items-center justify-end">
+                                    <span className="inline-flex items-center rounded-md bg-indigo-50 px-1.5 py-0.5 text-xs font-medium text-indigo-700 tabular-nums ring-1 ring-inset ring-indigo-600/15 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/20">
+                                      {bufferEquation}
                                     </span>
-                                  </p>
-                                </div>
-                                <div className="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
-                                  <span>{formatCurrency(bufferAmount)}</span>
-                                </div>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -302,7 +428,7 @@ export default function BreakdownModal(props) {
                   </div>
                 </Transition>
 
-                <div className="mt-4 sm:mt-6 flex items-center gap-2 shrink-0">
+                <div className="mt-5 sm:mt-6 flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     className="inline-flex flex-1 justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15"
@@ -310,9 +436,30 @@ export default function BreakdownModal(props) {
                   >
                     Go back to dashboard
                   </button>
+                  {hasEquations && (
+                    <button
+                      type="button"
+                      onClick={toggleShowBreakdownEquations}
+                      title={equationsOpen ? "Hide equations" : "Show equations"}
+                      className={`inline-flex items-center justify-center rounded-md p-2 shadow-sm ring-1 ring-inset shrink-0 aspect-square transition-colors ${
+                        equationsOpen
+                          ? "bg-indigo-50 text-indigo-600 ring-indigo-300 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-400/30 dark:hover:bg-indigo-500/30"
+                          : "bg-white text-gray-900 ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15"
+                      }`}
+                      aria-label={
+                        equationsOpen ? "Hide equations" : "Show equations"
+                      }
+                      aria-expanded={equationsOpen}
+                    >
+                      <VariableIcon className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setCalculatorOpen(!calculatorOpen)}
+                    title={
+                      calculatorOpen ? "Close calculator" : "Open calculator"
+                    }
                     className={`inline-flex items-center justify-center rounded-md p-2 shadow-sm ring-1 ring-inset shrink-0 aspect-square transition-colors ${
                       calculatorOpen
                         ? "bg-indigo-50 text-indigo-600 ring-indigo-300 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-400/30 dark:hover:bg-indigo-500/30"
@@ -340,4 +487,5 @@ BreakdownModal.propTypes = {
   setBreakdownModalOpen: PropTypes.func.isRequired,
   breakdown: PropTypes.array,
   targetSavings: PropTypes.object,
+  date: PropTypes.string,
 };
