@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "test": "jest",
     "dev": "set NODE_ENV=development&& nodemon index.js",
@@ -28,13 +31,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "jest": "^30.5.2"
   },
   "overrides": {
     "uuid": "^11.1.1",
     "qs": "^6.16.0",
     "proxy-addr": "^2.0.8",
     "moment": "^2.31.0",
-    "brace-expansion": "^1.1.21"
+    "brace-expansion": "^1.1.21",
+    "glob": "^14.0.2",
+    "minimatch": "^11.0.1"
   }
 }
